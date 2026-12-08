@@ -25,7 +25,7 @@ const gate=document.createElement('p');ready.after(gate);
 const draftKey='bodybalance-draft-v2';let drafts={};try{drafts=JSON.parse(localStorage.getItem(draftKey)||'{}')}catch{}
 function draftId(){return new Date().toLocaleDateString('en-CA')+':'+$('day').value}
 function capture(){drafts[draftId()]=[...$('workout').querySelectorAll('article')].map(a=>[...a.querySelectorAll('input')].map(i=>i.type==='checkbox'?i.checked:i.value));try{localStorage.setItem(draftKey,JSON.stringify(drafts))}catch{}}
-function enrich(){const recovery=+$('day').value%2===1;const week=+$('week').value;const high=+$('pain').value>=4||+$('fatigue').value>=7||+$('shoulderPain').value>=4||+$('hipPain').value>=4;gate.textContent=high?'Recovery only today. Resistance training is blocked; select a recovery day.':'Start with 2–3 reps in reserve; use pain-free range. Prior shoulder instability requires clinician clearance before loaded shoulder work.';$('save').disabled=high&&!recovery;
+function enrich(){const recovery=[1,3,5].includes(+$('day').value);const week=+$('week').value;const high=+$('pain').value>=4||+$('fatigue').value>=7||+$('shoulderPain').value>=4||+$('hipPain').value>=4;gate.textContent=high?'Recovery only today. Resistance training is blocked; select a recovery day.':'Start with 2–3 reps in reserve; use pain-free range. Prior shoulder instability requires clinician clearance before loaded shoulder work.';$('save').disabled=high&&!recovery;
 $('workout').querySelectorAll('article').forEach((a,i)=>{let e=plans[+$('day').value][2][i];let p=a.querySelector('.prescription');if(!p){p=document.createElement('p');p.className='prescription';a.querySelector('h3').after(p)}let sets=recovery?1:week<=2?2:3;p.textContent='Working sets: '+sets+' · Rest: '+(i<3?120:60)+' sec · Warm-up: one easy rehearsal set for resistance movements. '+(high&&!recovery?'Skip today.':'');a.querySelectorAll('input').forEach(x=>x.disabled=high&&!recovery);
 let last=records.slice().reverse().flatMap(r=>r.exercises||[]).find(x=>x.name===e[0]&&x.done&&Number(x.load)>0);let hint=a.querySelector('.loadhint');if(!hint){hint=document.createElement('p');hint.className='loadhint';a.append(hint)}hint.textContent=last?'Last completed load: '+last.load+' lb. Increase by smallest available increment only after all sets reach the upper rep target with good form and no symptom increase.':'Start light; establish a comfortable baseline.';});
 if(+$('day').value===5)$('agenda').innerHTML='<h3>Weekend recovery</h3><p>Rest or take an easy walk. No mandatory strength session.</p>';}
@@ -48,4 +48,52 @@ function greekSafety(){
 }
 const baseEnrich=enrich;enrich=function(){baseEnrich();greekSafety()};
 $('day').addEventListener('change',greekSafety);
+</script><script>
+const intermediate=[["Neutral-grip chest press","Chest, triceps","Keep elbows close; stop before shoulder extends behind torso.","8–12","Wall push-up",4,150,"press"],["Chest-supported row","Upper back, lats, biceps","Pull elbows back without shrugging; keep chest supported.","8–12","Light supported cable row",4,150,"row"],["Belt squat","Quadriceps, glutes","Brace and descend only through comfortable hip and back range.","8–12","Leg extension",4,150,"squat"],["Seated hamstring curl","Hamstrings","Align knee with pivot; keep pelvis against pad.","10–15","Lying hamstring curl",3,90,"curl"],["Hip thrust","Glutes","Drive through feet; finish with ribs down, not lumbar extension.","8–12","Floor glute bridge",3,120,"bridge"],["Cable lateral raise","Lateral deltoids","Raise in scapular plane below painful range; no shrug.","12–20","Light dumbbell lateral raise",3,75,"lateral"],["Standing calf raise","Calves","Use support; pause at top and lower under control.","10–15","Seated calf raise",3,75,"calf"],["Dead bug","Abdominals","Exhale; extend opposite limbs without arching.","8–12/side","Heel slide",2,60,"dead"],["Neutral-grip pulldown","Lats, biceps","Pull toward upper chest without leaning; avoid painful overhead reach.","8–12","Chest-supported row",3,150,"pull"],["Incline neutral-grip chest press","Upper chest, triceps","Use low incline and comfortable shoulder range.","8–12","Neutral-grip chest press",3,150,"press"],["Leg extension","Quadriceps","Align knee with pivot; extend smoothly.","10–15","Supported box squat",3,90,"extension"],["Lying hamstring curl","Hamstrings","Keep hips on pad; avoid back extension.","10–15","Seated hamstring curl",3,90,"curl"],["Supported step-up","Quadriceps, glutes","Use low step and rail; drive through lead foot.","8–12/side","Leg extension",3,120,"step"],["Supported biceps curl","Biceps","Keep upper arm still; lower slowly.","10–15","Cable curl",3,75,"biceps"],["Cable triceps pushdown","Triceps","Elbows by sides; extend without shoulder movement.","10–15","Light band pushdown",3,75,"triceps"],["Pallof press","Trunk anti-rotation","Press straight forward; resist turning.","10–12/side","Standing brace",2,60,"pallof"],["Machine chest press","Chest, triceps","Use comfortable grip and avoid deep shoulder extension.","8–12","Neutral-grip chest press",3,150,"press"],["Seated cable row","Back, biceps","Keep torso still; pull toward ribs.","8–12","Chest-supported row",3,150,"row"],["Supported staggered kettlebell RDL","Glutes, hamstrings","Hinge at hip with support; load only after pain-free clearance.","8–12/side","Seated hamstring curl",3,120,"hinge"],["Supported box squat","Quadriceps, glutes","Control descent to bench; avoid painful depth.","8–12","Leg extension",3,150,"squat"],["Seated leg curl","Hamstrings","Keep pelvis stable; lower slowly.","10–15","Lying hamstring curl",3,90,"curl"],["Reverse pec deck","Rear deltoids, upper back","Use light load and avoid end-range shoulder extension.","12–20","Chest-supported row",3,75,"rear"],["Dumbbell lateral raise","Lateral deltoids","Raise in comfortable scapular plane.","12–20","Cable lateral raise",3,75,"lateral"],["Seated calf raise","Calves","Pause at top; lower slowly.","12–20","Standing calf raise",3,75,"calf"],["Cable hammer curl","Brachialis, biceps","Keep elbows still.","10–15","Supported biceps curl",2,75,"biceps"],["Rope triceps pushdown","Triceps","Extend elbows without moving shoulders.","10–15","Cable triceps pushdown",2,75,"triceps"],["Reverse crunch","Abdominals","Curl pelvis gently; avoid momentum or painful flexion.","10–15","Dead bug",2,60,"dead"]];
+const prescription=new Map(intermediate.map(e=>[e[0],e]));
+plans[0]=['Day 1 · Hypertrophy A','Full body · chest, back, legs and glutes',intermediate.slice(0,8)];
+plans[2]=['Day 3 · Hypertrophy B','Full body · vertical pull, legs and arms',intermediate.slice(8,16)];
+plans[4]=['Day 5 · Hypertrophy C','Full body · posterior chain, shoulders and arms',intermediate.slice(16)];
+$('week').max=12;
+[0,2,4].forEach(i=>$('day').options[i].text=plans[i][0]);
+const draftVersion='bodybalance-intermediate-v1';
+function drawExercise(kind){
+ const poses={
+ press:[[70,95,105,95,135,95,105,65,130,65],[70,95,105,95,135,95,105,55,105,25]],
+ row:[[75,55,105,85,130,115,100,80,145,85],[75,55,105,85,130,115,75,90,100,80]],
+ squat:[[100,45,100,95,100,150,80,75,80,95],[90,65,75,110,120,150,110,85,130,85]],
+ curl:[[85,55,85,100,135,100,100,80,115,95],[85,55,85,100,95,145,100,80,115,95]],
+ extension:[[85,55,85,100,95,145,100,80,115,95],[85,55,85,100,145,100,100,80,115,95]],
+ bridge:[[55,105,105,135,145,150,80,115,100,115],[55,105,105,105,145,150,80,105,100,105]],
+ lateral:[[100,45,100,95,100,150,115,85,120,105],[100,45,100,95,100,150,135,55,155,55]],
+ rear:[[75,55,105,85,130,150,100,80,130,100],[75,55,105,85,130,150,105,55,135,40]],
+ calf:[[100,45,100,95,100,150,120,75,135,75],[100,35,100,85,100,140,120,65,135,65]],
+ dead:[[55,115,105,115,145,85,80,75,80,45],[55,115,105,115,155,115,45,85,25,65]],
+ pull:[[100,55,100,100,140,150,120,30,135,15],[100,55,100,100,140,150,125,75,135,45]],
+ step:[[90,45,90,95,90,150,110,75,130,75],[115,25,115,75,115,120,135,55,150,55]],
+ biceps:[[100,45,100,95,100,150,120,85,120,110],[100,45,100,95,100,150,120,85,135,55]],
+ triceps:[[100,45,100,95,100,150,120,80,145,60],[100,45,100,95,100,150,120,80,120,110]],
+ pallof:[[100,45,100,95,100,150,115,75,125,65],[100,45,100,95,100,150,130,65,155,65]],
+ hinge:[[100,45,100,95,100,150,120,80,120,105],[145,75,85,95,100,150,145,105,145,130]]
+ };let pair=poses[kind];if(!pair)return '';
+ return '<svg viewBox="0 0 400 185" role="img" aria-label="Simplified start and finish movement diagram" style="width:100%;background:#edf4ef;border-radius:12px">'+pair.map((p,i)=>{let [x,y,h,k,f,g,a,b,c,d]=p;let headY=y-16;return '<g transform="translate('+i*200+' 0)" stroke="#24594b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 155H180" stroke="#b8c6bf" stroke-width="2"/><circle cx="'+x+'" cy="'+headY+'" r="10" fill="#24594b"/><path d="M'+x+' '+y+'L'+h+' '+k+'L'+f+' '+g+'M'+x+' '+y+'L'+a+' '+b+'L'+c+' '+d+'"/><circle cx="'+h+'" cy="'+k+'" r="4" fill="#d28b38" stroke="none"/><text x="100" y="177" text-anchor="middle" font-size="12" fill="#172b28" stroke="none">'+(i?'Finish':'Start')+'</text></g>'}).join('')+'</svg>';
+}
+const oldDecorate2=decorate;
+function intermediateUI(){
+ const idx=+$('day').value,active=[0,2,4].includes(idx);
+ if(!active)return;
+ $('agenda').innerHTML='<h3>'+plans[idx][0]+'</h3><p>60–85 minutes · 5–8 min easy warm-up · 1–3 reps in reserve after acclimation. Rest between strength days.</p>';
+ $('progress').textContent='Weeks 1–2: establish symptom-free loads, 2–3 sets. Weeks 3–6: prescribed sets. Week 7: reduce sets by half. Weeks 8–12: rebuild and progress.';
+ $('workout').querySelectorAll('article').forEach(a=>{
+ const e=prescription.get(a.querySelector('h3').textContent);if(!e)return;
+ let week=+$('week').value,sets=week===7?Math.ceil(e[5]/2):week<=2?Math.min(3,e[5]):e[5];
+ let p=a.querySelector('.prescription');if(p)p.textContent='Working sets: '+sets+' · Rest: '+e[6]+' sec · Warm-up: 1–2 lighter rehearsal sets · 1–3 RIR (3–4 initially)';
+ let guide=a.querySelector('.guide');if(guide&&!guide.querySelector('svg')){guide.innerHTML=drawExercise(e[7])+'<small>Original schematic: movement orientation only, not a complete technique demonstration.</small><p><strong>Technique:</strong> '+e[2]+'</p><p><strong>Substitution:</strong> '+e[4]+'</p>';}
+ });
+}
+const prevEnrich2=enrich;enrich=function(){prevEnrich2();intermediateUI()};
+$('day').addEventListener('change',intermediateUI);
+$('workout').addEventListener('input',()=>{try{localStorage.setItem(draftVersion,'1')}catch{}});
+try{if(!localStorage.getItem(draftVersion)){drafts={};localStorage.removeItem(draftKey);localStorage.setItem(draftVersion,'1')}}catch{}
+render();decorate();enrich();restoreDraft();
 </script></html>
