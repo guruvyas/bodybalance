@@ -34,4 +34,18 @@ $('workout').addEventListener('input',capture);$('day').addEventListener('change
 const priorSave=$('save').onclick;$('save').onclick=()=>{if(!$('save').disabled){capture();priorSave()}};
 const oldHistory=history;history=function(){oldHistory();enrich();let totals={};records.filter(r=>Date.now()-r.id<7*86400000).forEach(r=>(r.exercises||[]).filter(e=>e.done).forEach(e=>totals[e.name]=(totals[e.name]||0)+Number(e.sets||0)));let p=document.createElement('p');p.textContent='Last 7 days completed sets by exercise: '+(Object.entries(totals).map(([k,v])=>k+': '+v).join(' · ')||'No sessions yet');$('history').prepend(p)};
 render();decorate();enrich();restoreDraft();
+</script><script>
+const greekIndex=plans.length;
+plans.push(['Greek God · Kettlebell routine','Optional posterior-chain and rotational movement session; not a replacement for full-body strength',[["Staggered-stance kettlebell RDL","Glutes, hamstrings","Keep load on front leg; hinge back. Start unloaded.","10/side","Hip hinge to wall"],["Single-leg kettlebell hip bridge","Glutes, hamstrings","Push through heel; lift without arching. Start unloaded.","10–12/side","Two-leg glute bridge"],["Elevated rear-foot row and twist","Back, trunk, balance","Original: reach opposite arm up, then twist and pull. Use supported row instead until cleared.","8/side","Chest-supported row"],["Around-the-back kettlebell chop","Trunk, shoulders","Original: pass behind back and finish chop by ear. Do not perform loaded until cleared.","10/side","Standing brace"],["Kneeling bottoms-up lunge with chest turn","Legs, trunk, shoulders","Original: step out and turn chest toward raised knee. Use supported sit-to-stand until cleared.","8/side","Supported sit-to-stand"],["Side-hinge kettlebell RDL","Glutes, adductors, hamstrings","Shift back into working hip; keep chest tall. Start unloaded.","8–10/side","Hip hinge to wall"],["Single-leg kettlebell RDL","Glutes, hamstrings, balance","Send hips back and keep level; use hand support and no load initially.","8–10/side","Supported staggered hinge"]]]);
+$('day').add(new Option(plans[greekIndex][0],greekIndex));
+function greekSafety(){
+ if(+$('day').value!==greekIndex)return;
+ $('agenda').innerHTML='<h3>Optional kettlebell routine</h3><p>Original prescription: 3 sets per side. Start with 1–2 easy sets of pain-free alternatives. Do not add this on top of a full strength session.</p>';
+ $('workout').querySelectorAll('article').forEach((a,i)=>{
+ let p=a.querySelector('.prescription');if(p)p.textContent='Source target: 3 sets per side · Rest 90–120 sec · Begin with unloaded or supported alternatives.';
+ if([2,3,4].includes(i)){let note=document.createElement('p');note.className='greek-warning';note.textContent='Original movement requires clinician clearance for loaded rotation or shoulder instability. Log the alternative only.';if(!a.querySelector('.greek-warning'))a.append(note);}
+ });
+}
+const baseEnrich=enrich;enrich=function(){baseEnrich();greekSafety()};
+$('day').addEventListener('change',greekSafety);
 </script></html>
